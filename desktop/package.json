@@ -1,0 +1,26 @@
+{
+  "name": "pos-desktop",
+  "version": "1.0.0",
+  "description": "Electron wrapper for garment POS",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "pack:win": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.yogiramsruthi.pos",
+    "productName": "Garment POS",
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "../apps/web/dist/**/*"
+    ],
+    "win": {
+      "target": "nsis"
+    }
+  }
+}

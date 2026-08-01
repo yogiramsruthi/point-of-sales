@@ -1,0 +1,13 @@
+{
+  "name": "point-of-sales",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "api:start": "npm --prefix apps/api start",
+    "api:test": "npm --prefix apps/api test",
+    "web:dev": "npm --prefix apps/web run dev",
+    "web:build": "npm --prefix apps/web run build",
+    "desktop:start": "npm --prefix desktop run start"
+  }
+}
