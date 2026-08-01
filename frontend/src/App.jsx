@@ -1,14 +1,25 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, NavLink, Route, Routes } from 'react-router-dom'
 import { get, set } from 'idb-keyval'
 import { sampleCustomers, sampleProducts } from './sampleData'
 
 const CART_KEY = 'pos-cart-v1'
 const DRAFT_BILLS_KEY = 'pos-draft-bills-v1'
 
+const getRoute = () => {
+  const hash = window.location.hash.replace(/^#/, '')
+  return hash || '/'
+}
+
 function App() {
+  const [route, setRoute] = useState(getRoute)
   const [cart, setCart] = useState([])
   const [draftBills, setDraftBills] = useState([])
+
+  useEffect(() => {
+    const onHashChange = () => setRoute(getRoute())
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
 
   useEffect(() => {
     const load = async () => {
@@ -76,39 +87,39 @@ function App() {
     ['/auth', 'Auth'],
   ]
 
+  const page = {
+    '/': <Dashboard />,
+    '/billing': <Billing addToCart={addToCart} />,
+    '/inventory': <Inventory />,
+    '/customers': <Customers />,
+    '/cash': <CashManagement />,
+    '/auth': <AuthScaffold />,
+  }[route] ?? <Dashboard />
+
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
       <header className="sticky top-0 z-20 border-b bg-white">
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 py-3">
-          <Link to="/" className="text-lg font-semibold">Garments POS</Link>
+          <a href="#/" className="text-lg font-semibold">Garments POS</a>
           <nav className="flex flex-wrap items-center gap-2 text-sm">
-            {navItems.map(([path, label]) => (
-              <NavLink
-                key={path}
-                to={path}
-                end={path === '/'}
-                className={({ isActive }) =>
-                  `rounded-full px-3 py-1.5 ${isActive ? 'bg-slate-900 text-white' : 'bg-slate-200'}`
-                }
-              >
-                {label}
-              </NavLink>
-            ))}
+            {navItems.map(([path, label]) => {
+              const isActive = route === path
+              return (
+                <a
+                  key={path}
+                  href={path === '/' ? '#/' : `#${path}`}
+                  className={`rounded-full px-3 py-1.5 ${isActive ? 'bg-slate-900 text-white' : 'bg-slate-200'}`}
+                >
+                  {label}
+                </a>
+              )
+            })}
           </nav>
         </div>
       </header>
 
       <main className="mx-auto grid w-full max-w-7xl gap-4 p-4 lg:grid-cols-[1fr_340px]">
-        <section className="rounded-xl border bg-white p-4">
-          <Routes>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/billing" element={<Billing addToCart={addToCart} />} />
-            <Route path="/inventory" element={<Inventory />} />
-            <Route path="/customers" element={<Customers />} />
-            <Route path="/cash" element={<CashManagement />} />
-            <Route path="/auth" element={<AuthScaffold />} />
-          </Routes>
-        </section>
+        <section className="rounded-xl border bg-white p-4">{page}</section>
 
         <aside className="rounded-xl border bg-white p-4">
           <CartPanel
